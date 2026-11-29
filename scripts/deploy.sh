@@ -83,8 +83,8 @@ echo "env      $ENVIRONMENT  (service $RAILWAY_SERVICE)"
 echo "commit   $(git log --oneline -1 | cat)"
 
 if [ "$SERVICE" = "api" ]; then
-  # The tree is clean, so the upload is HEAD. The root railway.json is the
-  # api's config, which is why this one deploys from here.
+  # The tree is clean, so the upload is HEAD. The api's service is rooted at /,
+  # which is why this one deploys from the repo root.
   railway up --service "$RAILWAY_SERVICE" --ci --project "$PROJECT" --environment "$ENVIRONMENT"
   exit $?
 fi

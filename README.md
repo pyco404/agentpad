@@ -79,7 +79,7 @@ There is no on-chain program (docs/holder-agents.md, decision 12). Holding the t
 
 The live site runs on Railway: Postgres, the API and the web app as three services.
 
-**`railway up` uploads the git repository root, not the working directory.** The API deploys correctly from the repo root with `railway up -s api`, because the root `railway.json` is its config. The web app does not: its config is `web/railway.json`, but a CLI upload puts the repo root at the top of the build context, so Railway reads the root `railway.json`, starts `npm start` → `tsx scripts/serve.ts --migrate`, finds no `DATABASE_URL` and crash-loops. `cd web && railway up -s web` does not fix it, because the CLI still walks up to the git root.
+**Service settings live in Railway, not in the repo.** Start command, build command, health check and restart policy are set on each service (listed below). The repo used to carry `railway.json` files as well; Railway stops reading Config as Code after 2026-12-01, and they had already been the cause of one outage: a CLI upload puts the repo root at the top of the build context, so the web service read the root `railway.json`, started the API (`npm start` → `tsx scripts/serve.ts --migrate`), found no `DATABASE_URL` and crash-looped. They were removed on 2026-11-29, when the settings in Railway matched them exactly. To change a setting, change it on the service.
 
 The web service has its **Root Directory set to `/web`**, and current Railway (railpack v0.40) *does* apply that to a CLI upload — an earlier version of this note said it applied only to git-triggered builds. So the upload has to contain a `web/` directory for the setting to resolve: uploading the *contents* of `web/` fails at prepare with `Root directory "/web" was not found in the deployed source`. Nothing ships when that happens, so the site stays up.
 
@@ -113,8 +113,7 @@ export NEXT_PUBLIC_SITE_URL=https://web-production-944c2.up.railway.app
 New Railway services use the checked-in Dockerfiles with Node 24. The `web`
 service uses root `/web`, start `npm run start`, and health check `/`. The
 `api` service uses root `/`, start `npm start`, and health check `/ladder`.
-The web Dockerfile accepts public build variables as build arguments. The
-legacy `railway.json` files are retained for existing deployments.
+The web Dockerfile accepts public build variables as build arguments.
 
 `railway up` uploads the *working tree*, not the commit, so deploying by hand
 can put code live that is in nobody's git history — which has happened here,
