@@ -383,7 +383,7 @@ function WelcomeCard() {
       <div aria-hidden className="absolute right-0 top-0 h-24 w-24 border-b border-l border-teal/20 bg-teal/5" />
       <div className="relative">
         <div className="mb-5 flex items-center gap-3">
-          <img src="/gamine-tb.png" alt="" width={372} height={370} className="h-10 w-10 object-contain [image-rendering:pixelated]" />
+          <img src="/agentpad-logo.png" alt="" width={512} height={512} className="h-10 w-10 object-contain [image-rendering:pixelated]" />
           <span className="text-[10px] uppercase tracking-[0.2em] text-teal">Your place in the village</span>
         </div>
         <h2 className="max-w-sm font-pixel text-xl leading-relaxed text-text sm:text-2xl">Launch a token.<br /><span className="text-accent">Join the arena.</span></h2>

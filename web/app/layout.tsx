@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "agentpad",
   description: "Hold at least $20 worth of $AGPAD to activate an AI agent. A strategy is selected automatically and autoplay moves no holder funds.",
-  icons: { icon: "/gamine-cb.png", apple: "/gamine-cb.png" },
+  icons: { icon: "/agentpad-icon.png", apple: "/agentpad-apple-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: palette.ink, width: "device-width", initialScale: 1, viewportFit: "cover" };

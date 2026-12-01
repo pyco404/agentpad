@@ -13,7 +13,7 @@ import { RECOLOURED, TERRAIN } from "../web/app/village/game/palette.js";
  *
  *   npx tsx scripts/village-art.ts
  *
- * The crest is web/public/gamine-tb.png, scaled down and never redrawn.
+ * The crest is web/public/agentpad-logo.png, scaled down and never redrawn.
  * The rest is drawn here in the Tiny Swords pack's palette (the teal stone,
  * the wood, the thatch) and the crest's own greens, outlined like the pack,
  * at one art pixel to two world pixels - the scene draws these at scale 2.
@@ -319,7 +319,7 @@ const P = {
 const WEAR = ["#5dcd50", "#189b68", "#e8b84b", "#d4745a", "#8f7bd8", "#4a6fa5", "#efdb97", "#9ae352", "#c95b8c", "#f5ecd8"].map((c) => hex(c));
 const SKIN = ["#f1c9a5", "#d9a47c", "#a8714f", "#7a4e38"].map((c) => hex(c));
 
-const CREST = readPng(join(pub, "gamine-tb.png"));
+const CREST = readPng(join(pub, "agentpad-logo.png"));
 const crest = (w: number) => scaled(CREST, w);
 
 // --- Pieces ------------------------------------------------------------------
@@ -1397,6 +1397,27 @@ function arena(): { back: Raster; front: Raster; crowd: [Raster, Raster] } {
 
 mkdirSync(out, { recursive: true });
 const save = (name: string, img: Raster) => writePng(join(out, `${name}.png`), img);
+
+// Refresh only artwork that embeds the logo, preserving unrelated art and terrain.
+if (process.argv.includes("--branding-only")) {
+  save("banner", banner(P.teal, P.dteal, P.gold));
+  save("banner-fame", banner(P.navy, P.deep, P.gold));
+  save("banner-gold", banner(P.gold, P.goldLo, P.teal));
+  save("flag", flagSheet());
+  const board = leaderboardSheet();
+  save("leaderboard", board);
+  save("leaderboard-card", new Raster(board.w / 2, board.h).blit(board, 0, 0));
+  save("hiring-board", hiringBoard());
+  save("statue", statue());
+  save("strategy-lab", strategyLab());
+  save("game-hall", gameHall());
+  save("launch-pad", launchPadSheet());
+  save("launch-pad-card", launchPadFrame(true));
+  const a = process.argv.includes("--oval") ? ovalArena() : arena();
+  save("arena", a.back);
+  save("arena-card", a.back.clone().blit(a.crowd[0], 0, 0));
+  process.exit(0);
+}
 
 // Rebuild the standalone flags without regenerating buildings or terrain.
 if (process.argv.includes("--flags-only")) {

@@ -23,7 +23,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const second = first === data?.match.agentA ? data?.match.agentB : data?.match.agentA;
   const faces = await Promise.all([first, second].map((a) => (a ? portraitDataUri(a.id) : Promise.resolve(null))));
   // The mark, inlined: the renderer cannot fetch it from the site it is rendering for.
-  const mark = `data:image/png;base64,${(await readFile(join(process.cwd(), "public", "gamine-tb.png"))).toString("base64")}`;
+  const mark = `data:image/png;base64,${(await readFile(join(process.cwd(), "public", "agentpad-logo.png"))).toString("base64")}`;
 
   return new ImageResponse(
     (

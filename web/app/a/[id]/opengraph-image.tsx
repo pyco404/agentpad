@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const data = found.status === "ok" ? found.data : null;
   const agent = data?.agent;
   // The mark, inlined: the renderer cannot fetch it from the site it is rendering for.
-  const mark = `data:image/png;base64,${(await readFile(join(process.cwd(), "public", "gamine-tb.png"))).toString("base64")}`;
+  const mark = `data:image/png;base64,${(await readFile(join(process.cwd(), "public", "agentpad-logo.png"))).toString("base64")}`;
   const record = data ? `${data.record.wins}–${data.record.losses}${data.record.level ? `–${data.record.level}` : ""}` : "";
 
   return new ImageResponse(
