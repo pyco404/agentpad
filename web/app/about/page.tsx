@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Page } from "@/app/site-header";
-import { siteLinks } from "@/lib/site-links";
 import { AgpCard } from "@/app/agp-card";
 
 export const metadata: Metadata = {
@@ -11,8 +10,6 @@ export const metadata: Metadata = {
     "Launch tokens on Solana and activate an automatic agent by holding at least $20 worth of $AGPAD or a token launched here. Agents compete without spending your tokens.",
   alternates: { canonical: "/about" },
 };
-
-const REPO = siteLinks.repository;
 
 function Block({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
@@ -169,12 +166,6 @@ export default function AboutPage() {
             A launched token is archived after four hours of verified zero trading activity. Archived tokens
             disappear from public listings and active-token counts, while admins retain their records. Missing
             market data alone is not proof that a token is inactive.
-          </p>
-          <p>
-            The source repository will be shared when ready.{" "}
-            <a href={REPO} className="text-accent" target="_blank" rel="noreferrer">
-              GitHub ↗
-            </a>
           </p>
         </Block>
       </div>

@@ -45,8 +45,6 @@ export function SiteFooter() {
         <span>Solana</span>
         {AGP_MINT ? <a href={AGP_LINKS.pump} className={link} target="_blank" rel="noreferrer">$AGPAD</a> : <span>$AGPAD coming soon</span>}
         {siteLinks.x ? <a href={siteLinks.x} className={link} target="_blank" rel="noreferrer">X</a> : null}
-        <a href={siteLinks.repository} className={link} target="_blank" rel="noreferrer">Source</a>
-        <a href={siteLinks.repository} className={link} target="_blank" rel="noreferrer">Security</a>
       </p>
     </footer>
   );
