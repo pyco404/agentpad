@@ -36,7 +36,8 @@ type Draft = Omit<LaunchForm, "creator">;
 const EMPTY: Draft = { name: "", ticker: "", description: "", image: "", links: {}, initialBuySol: "" };
 
 /** How often the tracker asks after a launch. */
-const POLL_MS = 500;
+// Each real check reads the chain and may re-send the launch, so it stays under the RPC's rate limit.
+const POLL_MS = launchpad.mock ? 500 : 2_000;
 
 /**
  * Launching a token, every step on screen: connect, fill in, review the fee

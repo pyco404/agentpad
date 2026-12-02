@@ -84,6 +84,23 @@ describe("Launch service (RPC and IPFS stubbed; no transactions sent)", () => {
     expect(Buffer.from(calls[0]![0])).toEqual(Buffer.from(calls[1]![0]));
     expect(launchStore().get(id)!.mint).toBe(prepared.mint);
   });
+  it("re-sends the same signed transaction on status checks until it lands or expires", async () => {
+    const send = vi.mocked(Connection.prototype.sendRawTransaction);
+    const prepared = await prepare();
+    await statusOfLaunch(id, form.creator, connection);
+    expect(send).not.toHaveBeenCalled();
+    const signed = sign(prepared.transaction);
+    await submitLaunch(id, { transaction: signed }, form.creator, connection);
+    send.mockRejectedValueOnce(new Error("connection interrupted"));
+    expect((await statusOfLaunch(id, form.creator, connection)).failure).toBeNull();
+    await statusOfLaunch(id, form.creator, connection);
+    expect(send).toHaveBeenCalledTimes(3);
+    for (const call of send.mock.calls) expect(Buffer.from(call[0]).toString("base64")).toBe(signed);
+    vi.mocked(connection.getBlockHeight).mockResolvedValue(101);
+    vi.spyOn(Connection.prototype, "getAccountInfo").mockResolvedValue(null);
+    expect((await statusOfLaunch(id, form.creator, connection)).failure?.message).toContain("expired");
+    expect(send).toHaveBeenCalledTimes(3);
+  });
   it("requires actual confirmation and locked recipients before advertising a successful launch", async () => {
     const prepared = await prepare();
     const signed = sign(prepared.transaction);

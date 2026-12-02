@@ -238,6 +238,15 @@ export async function statusOfLaunch(id: string, owner: string, connection?: Con
     record.confirmed = true;
     launchStore().save(record);
   }
+  // A node can drop the one broadcast made at submit. Until it lands or expires, every status check
+  // sends the same signed bytes again: one signature, so it can only ever be charged once.
+  if (!status && !record.failure && !record.confirmed && record.signed) {
+    try {
+      if (await connection.getBlockHeight() <= record.lastValidBlockHeight) {
+        await connection.sendRawTransaction(Buffer.from(record.signed, "base64"), { skipPreflight: true, maxRetries: 0 });
+      }
+    } catch { /* the next status check tries again */ }
+  }
   // Finalized expiry prevents treating an uncertain submitted transaction as
   // failed and then charging again. An unavailable RPC leaves it pending.
   if (!record.confirmed && !status && await connection.getBlockHeight("finalized") > record.lastValidBlockHeight) {
