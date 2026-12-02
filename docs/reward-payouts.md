@@ -101,7 +101,7 @@ future payouts. The platform takes no cut from reward wallets. The existing
 10% per-winner cap still applies, per wallet/token pair: a wallet with agents
 for several tokens is paid once for each, each capped on its own; capped or rounded allocations also stay in
 the reward wallet. Rent, transaction costs and swap fees must be accounted for
-separately. The pump.fun creator-fee split is 70% to the shared agent reward wallet and 30% to the platform.
+separately. The pump.fun creator-fee split is 100% to the shared agent reward wallet for launched tokens, and 80% deployer / 20% agent rewards for $AGPAD.
 Older plans with a platform cut remain in history but cannot be approved;
 preview a new plan using these rules.
 

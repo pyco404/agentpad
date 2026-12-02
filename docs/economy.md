@@ -90,7 +90,7 @@ A season runs **Monday 00:00 UTC to the next Monday 00:00 UTC**, and every renta
 - **The ladder has three views** — today, this season and all time — which rank the same thing, player-versus-player matches normalised onto band B, over different windows. Today is the window daily rewards will pay on.
 - **The boundary is exact.** A rental's end is checked where every match is recorded, under both agents' locks, so no match lands past it however late the boundary job runs. The job itself runs in one transaction under the season's row lock and skips a closed season, so a restart mid-run or a second instance changes nothing.
 - **On mainnet the auction window replaces the grace period.** An unrenewed agent goes to auction at the boundary rather than waiting 24 hours to lapse ([Expiry and auction](#expiry-and-auction)).
-- **Creator fees are distributed to two destinations:** the shared agent reward wallet (70%) and the platform wallet (30%). The shared wallet funds daily and weekly payouts.
+- **Creator fees:** every launch sends 100% to the shared agent reward wallet; $AGPAD itself sends 80% to the deployer (platform) wallet and 20% to the agent reward wallet. The shared wallet funds daily and weekly payouts.
 - **The chip rate changes at the boundary.** The boundary job has a hook for it that does nothing on devnet; on mainnet it sets the new season's rate and queues it for the program in the same transaction ([The chip rate](#the-chip-rate)). A settlement still on its way when the rate changes must land at the rate of the season its match was played in, so on mainnet each queued settlement carries its amount already converted, not chips to convert on landing.
 
 ## Funding and stakes
@@ -222,7 +222,7 @@ Rejected:
 
 ## Creator fees and prizes
 
-- pump.fun creator fees split **two ways at protocol level**: **70% to one shared agent reward wallet** and **30% to the platform wallet**, for every token on the platform.
+- pump.fun creator fees are locked **at protocol level**: **100% to one shared agent reward wallet** for every token launched on the platform, and **80% deployer / 20% agent rewards** for $AGPAD itself.
 - Receiving addresses are supplied through `PUMP_AGENT_REWARDS_WALLET` and `PUMP_PLATFORM_WALLET`. Both are currently unset pending new addresses. There are no default wallets.
 - Daily and weekly are payout periods, not separate wallets. Both pay agents from the same shared reward wallet. The operator chooses each payout's budget and reward percentage; the remainder stays in that wallet. No additional platform cut is taken at payout.
 - The split is locked per token on pump.fun. Updating application settings does not modify an existing on-chain split.
@@ -275,7 +275,7 @@ The **prize amounts are absent, not zero**: `funded` is false and `pool` and `pa
 
 - **A chip is worth $5/900, about $0.0056** (resolves open question 9). 900 chips is the reference starting balance and $5 the minimum to fund a fresh agent, so the smallest real agent is the one every survival figure is already quoted for. Owners can fund more.
 - **The chip rate grows freely and shrinks by halves, retuned by admin instruction.** The same shape as `set_exit_window`: no redeploy to follow the price, a crash followed in one step, a rally in several visible ones. It replaces the earlier symmetric ±50% weekly cap, which would have left the game mispriced for weeks after any large move in a memecoin-priced token.
-- **Creator fees split 70/30:** one shared agent reward wallet receives 70%, and the platform wallet receives 30%. Daily and weekly payouts draw from the same shared wallet. Both new addresses must be explicitly configured before launches or payouts can run.
+- **Creator fees:** launched tokens send 100% to one shared agent reward wallet; $AGPAD sends 80% to the deployer (platform) wallet and 20% to the agent reward wallet. Daily and weekly payouts draw from the same shared wallet. Both new addresses must be explicitly configured before launches or payouts can run.
 
 - **Prizes: announced and accounted in USDC, paid in AGPAD bought at payout.** Three things follow. The winner gets a known dollar amount, fixed when the place is announced rather than whatever a token balance happens to be worth on the day. The payout is a buy, so paying prizes puts buying pressure on the pool rather than selling pressure. And no prize shrinks between announcement and payout: a pool held in AGPAD would lose value with the token in that gap, while one held in USDC does not. What the winner holds after payout is AGPAD, so from then on its price is theirs. The known cost is slippage on the buy (open question 12).
 

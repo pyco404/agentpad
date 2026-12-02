@@ -9,15 +9,17 @@ The launch transaction, constructed with `@pump-fun/pump-sdk` 2.0.0, contains:
 1. Pump `create_v2` for a SOL-paired Token-2022 token. Mayhem, cashback and
    Pump's separate holder-reward mode are off.
 2. A Pump fee-sharing configuration and its final, locked recipients:
-   shared agent reward wallet **70%**, platform wallet **30%**.
+   shared agent reward wallet **100%**. AGPAD's own launch instead locks
+   deployer (platform) wallet **80%**, agent reward wallet **20%**.
    The launcher receives **0%** of creator fees.
 3. An optional token purchase into the launching wallet. Its SOL amount is a
    strict spend cap, including trading fees, and it executes after fee locking.
-4. A mandatory **0.05 SOL** transfer to the platform wallet
-   configured by `PUMP_PLATFORM_WALLET` (no default address).
+4. A mandatory **0.05 SOL** launch fee to the agent reward wallet
+   configured by `PUMP_AGENT_REWARDS_WALLET` (no default address). AGPAD's own
+   launch, sent by the deployer, has no launch fee.
 
 All these instructions share one transaction. A failed transaction does not
-collect the platform fee or perform the buy; network fees may still apply.
+collect the launch fee or perform the buy; network fees may still apply.
 The transaction also pays rent for the new mint, curve, sharing account and,
 when needed, token account. Signing in remains free.
 
@@ -44,8 +46,10 @@ mainnet before any launch preparation or submission. There is no devnet fallback
 
 Set the two receiving public addresses with `PUMP_PLATFORM_WALLET` and
 `PUMP_AGENT_REWARDS_WALLET`. The example
-leaves them blank: agentpad's wallets are new, and are set per deployment. The platform address receives both
-the 0.05 SOL launch fee and its 30% creator-fee share. Both addresses must
+leaves them blank: agentpad's wallets are new, and are set per deployment. The platform address is the deployer: it launches AGPAD, receives 80% of
+AGPAD's creator fees and signs the lookup table. The agent reward address
+receives the other 20% of AGPAD's, all creator fees of every other launch, and
+their 0.05 SOL launch fees. Both addresses must
 be valid and distinct. Restart the app after changing them and verify that
 launch transactions still fit the configured shared lookup table. A table does
 not need every recipient in it: omitted recipients can remain in the transaction
@@ -100,9 +104,9 @@ Expiry is reported only after finalized block-height expiry and a finalized
 check that the mint does not exist. An unavailable RPC leaves a launch pending.
 
 A launch is listed only after confirmed execution and verification that the
-Pump-owned curve points to the matching Pump Fees configuration, with the two
-expected recipients and admin updates revoked. Token pages recheck the sharing
-configuration. The platform fee is verified through the immutable prepared
+Pump-owned curve points to the matching Pump Fees configuration, with the
+expected recipients for that mint and admin updates revoked. Token pages recheck the sharing
+configuration. The launch fee is verified through the immutable prepared
 message and confirmed signature, rather than a client payment assertion.
 
 ## The AGPAD launch
@@ -152,7 +156,7 @@ configuration; it has not been performed by this implementation.
 
 pump.fun does not send creator fees to a token's split on its own: they accumulate
 in its creator vault until a distribute transaction pays them to the locked
-shareholders (70% shared agent rewards, 30% platform). Anyone may send it; the signer
+shareholders (100% shared agent rewards; 80/20 deployer/agent rewards for AGPAD). Anyone may send it; the signer
 pays only the network fee. pump.fun's program now sweeps the curve's creator bucket
 first, which only `@pump-fun/pump-sdk` 4 builds, so the script uses it under the
 alias `pump-sdk-v4` while launches stay on the SDK they were tested with. From `web/`:

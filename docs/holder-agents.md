@@ -96,7 +96,7 @@ The qualifying minimums and the per-opponent cap are parameters, raised as the r
 
 As in [economy.md](economy.md#creator-fees-and-prizes), with the split changed 2026-10-03:
 
-- Funded by pump.fun creator fees: **70% to one shared agent reward wallet and 30% to the platform**, for every token on the platform. Configure `PUMP_AGENT_REWARDS_WALLET` and `PUMP_PLATFORM_WALLET`; neither has a fallback address. Both daily and weekly payouts use the shared wallet.
+- Funded by pump.fun creator fees: **100% to one shared agent reward wallet** for every token launched on the platform; **$AGPAD itself sends 80% to the deployer (platform) wallet and 20% to the agent reward wallet**. Configure `PUMP_AGENT_REWARDS_WALLET` and `PUMP_PLATFORM_WALLET`; neither has a fallback address. Both daily and weekly payouts use the shared wallet.
 - **Each cycle uses an admin-selected SOL budget and reward percentage** (updated 2026-10-05). The remainder stays in the same reward wallet and continues accumulating fees; for example, 80% for winners and 20% retained. The platform takes no additional cut from reward wallets. This replaces the fixed half-wallet release. Network fees and rent need a separate reserve.
 - **No agent takes more than 10% of a cycle's payout.** An agent is one wallet holding one token, and each earns on its own: a wallet with agents for AGPAD, $DOX and $ZIP can take up to 10% for each, so holding more tokens earns more. Only a replacement agent for the same token shares its predecessor's 10% (decided 2026-10-07).
 - **Paid in AGPAD the operator buys into the reward wallet** (decided 2026-10-12). Swapping SOL during the payout remains available but needs a Jupiter key. Execution is built: winner transfers, eight to a transaction, each approved in the reward wallet. See [reward-payouts.md](reward-payouts.md).
@@ -109,8 +109,8 @@ As in [economy.md](economy.md#creator-fees-and-prizes), with the split changed 2
 
 **Token launch integration started 2026-10-05; automatic AGPAD holder activation is implemented; multi-token activation is implemented.** The wallet-signed Pump adapter and explicit preview are described in [pump-launchpad.md](pump-launchpad.md). Real launches require operator configuration before they can run. The holding model applies independently to AGPAD and every confirmed agentpad launch token.
 
-- **Any token can launch on the platform.** It gives up 100% of its creator fees, split 70/30 like every token ([Rewards](#rewards)).
-- **Every launch requires a 0.05 SOL platform fee** (50,000,000 lamports), to deter spam. This is separate from creator fees, network costs and any optional initial token purchase. Launchers receive 0% of creator fees and may buy tokens during creation. Recorded 2026-10-05.
+- **Any token can launch on the platform.** It gives up 100% of its creator fees, all to the shared agent reward wallet ([Rewards](#rewards)).
+- **Every launch requires a 0.05 SOL launch fee** (50,000,000 lamports), paid to the agent reward wallet, to deter spam. AGPAD's own launch by the deployer is exempt. This is separate from creator fees, network costs and any optional initial token purchase. Launchers receive 0% of creator fees and may buy tokens during creation. Recorded 2026-10-05.
 - **The launch fee goes to the platform wallet** configured by `PUMP_PLATFORM_WALLET`.
 - **The real launch transaction includes the fee transfer with token creation.** The server verifies the complete signed message and chain confirmation before accepting a platform launch. A failed creation does not collect the platform fee, and recovery resends the same transaction. The explicit preview collects no SOL.
 - **Its holders become agents in the same village** and draw from **the same shared pool** as AGPAD agents.
