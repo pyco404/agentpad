@@ -1,7 +1,8 @@
 import { createPublicKey, verify } from "node:crypto";
 import { PublicKey, TransactionMessage, VersionedTransaction, type TransactionInstruction } from "@solana/web3.js";
 import type { SharingConfig } from "@pump-fun/pump-sdk";
-import { feeWallets } from "./launchpad-config";
+import { feeWalletsFor } from "./launchpad-config";
+import { isAgpadMint } from "./launchpad-fees";
 
 /** Wallet approval must preserve every instruction, account and spending cap. */
 export function verifySignedLaunch(prepared: string, signed: string): VersionedTransaction {
@@ -51,6 +52,7 @@ export function verifyFeeSharing(config: SharingConfig & { status?: Record<strin
   // SDK 2.0's public type omits the status that its IDL actually decodes.
   const status = config.status;
   if (config.version !== 2 || !status || !Object.hasOwn(status, "active")) throw new Error("The creator fee configuration is not active.");
+  const feeWallets = feeWalletsFor(isAgpadMint(mint));
   if (!config.mint.equals(mint) || !config.adminRevoked || config.shareholders.length !== feeWallets.length) throw new Error("The creator fee split is not locked as required.");
   for (const wallet of feeWallets) {
     if (!config.shareholders.some((share) => share.address.toBase58() === wallet.address && share.shareBps === wallet.shareBps)) throw new Error("The creator fee recipients or percentages do not match agentpad.");

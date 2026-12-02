@@ -14,35 +14,36 @@ describe("Configured launch receiving wallets", () => {
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-  it("uses env wallets for both the platform payment and the fee-sharing instruction", async () => {
+  it("pays the launch fee and all creator fees of an ordinary launch to the agent reward wallet", async () => {
     const platform = Keypair.generate().publicKey.toBase58();
     const agents = Keypair.generate().publicKey.toBase58();
     vi.stubEnv("PUMP_PLATFORM_WALLET", platform);
     vi.stubEnv("PUMP_AGENT_REWARDS_WALLET", agents);
     const { launchInstructions } = await import("../lib/pump-transaction");
     const { pumpConfig } = await import("../lib/launchpad-server");
-    const { feeWallets } = await import("../lib/launchpad-config");
+    const { feeWalletsFor } = await import("../lib/launchpad-config");
+    const feeWallets = feeWalletsFor(false);
     const { pump } = await import("../lib/pump-sdk");
     const instructions = await launchInstructions({
       form: { name: "Configured", ticker: "CFG", description: "", image: "", links: {}, initialBuySol: "0", creator: Keypair.generate().publicKey.toBase58() },
       mint: Keypair.generate().publicKey, uri: "https://ipfs.io/ipfs/setup", global: globalFixture(), feeConfig: null,
     });
-    expect(SystemInstruction.decodeTransfer(instructions.at(-1)!).toPubkey.toBase58()).toBe(platform);
-    expect(feeWallets).toEqual([
-      { address: agents, shareBps: 7000 }, { address: platform, shareBps: 3000 },
-    ]);
+    expect(SystemInstruction.decodeTransfer(instructions.at(-1)!).toPubkey.toBase58()).toBe(agents);
+    expect(feeWallets).toEqual([{ address: agents, shareBps: 10_000 }]);
+    expect(feeWalletsFor(true)).toEqual([{ address: platform, shareBps: 8000 }, { address: agents, shareBps: 2000 }]);
     const coder = pump.getPumpFeeProgram(new Connection("https://rpc.example.invalid")).coder.instruction as BorshInstructionCoder;
     const decoded = coder.decode(instructions[3]!.data)!;
     const data = decoded.data as { shareholders: { address: PublicKey; shareBps: number }[] };
     expect(data.shareholders.map(({ address, shareBps }) => ({ address: address.toBase58(), shareBps }))).toEqual(feeWallets);
-    expect(pumpConfig()).toMatchObject({ ready: true, launchFeeLamports: 50_000_000, launchFeeRecipient: platform, feeSplit: { agents: 70, platform: 30 } });
+    expect(pumpConfig()).toMatchObject({ ready: true, launchFeeLamports: 50_000_000, launchFeeRecipient: agents, feeSplit: { agents: 100, platform: 0 } });
   });
 
   it("has no fallback addresses and refuses to build launch transactions until both are supplied", async () => {
     vi.stubEnv("PUMP_PLATFORM_WALLET", "");
     vi.stubEnv("PUMP_AGENT_REWARDS_WALLET", "");
-    const { LAUNCH_FEE_RECIPIENT, AGENT_REWARDS_WALLET } = await import("../lib/launchpad-fees");
+    const { LAUNCH_FEE_RECIPIENT, AGENT_REWARDS_WALLET, PLATFORM_WALLET } = await import("../lib/launchpad-fees");
     expect(LAUNCH_FEE_RECIPIENT).toBe("");
+    expect(PLATFORM_WALLET).toBe("");
     expect(AGENT_REWARDS_WALLET).toBe("");
     const { launchInstructions } = await import("../lib/pump-transaction");
     await expect(launchInstructions({

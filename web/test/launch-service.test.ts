@@ -3,7 +3,7 @@ import { Connection, Keypair, PublicKey, VersionedTransaction } from "@solana/we
 import type { FeeConfig } from "@pump-fun/pump-sdk";
 import { globalFixture, sharedTable } from "./pump-fixture";
 import { pump } from "../lib/pump-sdk";
-import { feeWallets } from "../lib/launchpad-config";
+import { feeWalletsFor } from "../lib/launchpad-config";
 import { launchStore } from "../lib/launchpad-store";
 import { fromThisSite, ownerOf, prepareLaunch, pumpConfig, readLaunchBody, statusOfLaunch, submitLaunch, listPumpTokens } from "../lib/launchpad-server";
 import type { LaunchForm } from "../lib/launchpad";
@@ -54,7 +54,7 @@ describe("Launch service (RPC and IPFS stubbed; no transactions sent)", () => {
     const curveData = await pump.getPumpProgram(connection).coder.accounts.encode("bondingCurve", curve);
     const sharesData = await pump.getPumpFeeProgram(connection).coder.accounts.encode("sharingConfig", {
       bump: 255, version: 2, status: { active: {} }, mint, admin: user.publicKey, adminRevoked: revoked,
-      shareholders: feeWallets.map((wallet) => ({ address: new PublicKey(wallet.address), shareBps: wallet.shareBps })),
+      shareholders: feeWalletsFor(false).map((wallet) => ({ address: new PublicKey(wallet.address), shareBps: wallet.shareBps })),
     });
     const info = { executable: false, lamports: 1, rentEpoch: 0 };
     vi.spyOn(Connection.prototype, "getMultipleAccountsInfo").mockResolvedValue([

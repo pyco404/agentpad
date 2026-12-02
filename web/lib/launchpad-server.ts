@@ -2,8 +2,8 @@ import { MarketStore } from "./token-market";
 import { Connection, Keypair, PublicKey, VersionedTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
 import { pump } from "./pump-sdk";
-import { feeWalletsReady } from "./launchpad-fees";
-import { feeWallets, launchConfig } from "./launchpad-config";
+import { feeWalletsReady, isAgpadMint } from "./launchpad-fees";
+import { feeSplitFor, launchConfig } from "./launchpad-config";
 import { compileLaunch, launchInstructions } from "./pump-transaction";
 import { launchStore, type StoredLaunch } from "./launchpad-store";
 import { verifyFeeSharing, verifySignedLaunch } from "./pump-verification";
@@ -182,12 +182,12 @@ export async function prepareLaunch(body: Record<string, unknown>, owner: string
   const online = new pump.OnlinePumpSdk(connection);
   const [global, feeConfig, latest] = await Promise.all([online.fetchGlobal(), online.fetchFeeConfig(), connection.getLatestBlockhash()]);
   if (!global.createV2Enabled) throw new LaunchError("Pump token creation is temporarily disabled.", 503);
-  const instructions = await launchInstructions({ form, mint: mint.publicKey, uri, global, feeConfig });
+  const instructions = await launchInstructions({ form, mint: mint.publicKey, uri, global, feeConfig, agpad: isAgpadMint(mint.publicKey) });
   let transaction: VersionedTransaction;
   try { transaction = compileLaunch({ instructions, user: new PublicKey(owner), mint, blockhash: latest.blockhash, lookupTable: table.value }); }
   catch { throw new LaunchError("This launch does not fit the configured address lookup table. The platform needs to update launch setup. No SOL was charged.", 503); }
   const simulation = await connection.simulateTransaction(transaction, { sigVerify: false, commitment: "confirmed" });
-  if (simulation.value.err) throw new LaunchError("The launch simulation failed. Check your SOL balance for the 0.05 SOL platform fee, initial buy, account rent and network fees. No SOL was charged.");
+  if (simulation.value.err) throw new LaunchError("The launch simulation failed. Check your SOL balance for the 0.05 SOL launch fee, initial buy, account rent and network fees. No SOL was charged.");
   const serialized = Buffer.from(transaction.serialize()).toString("base64");
   launchStore().insert({
     id, owner, createdAt: Date.now(), form: { ...form, image: imageUrl }, mint: mint.publicKey.toBase58(), uri, imageUrl,
@@ -228,7 +228,7 @@ export async function statusOfLaunch(id: string, owner: string, connection?: Con
   connection ??= pumpConnection();
   await mainnet(connection);
   const status = record.signature ? (await connection.getSignatureStatuses([record.signature], { searchTransactionHistory: true })).value[0] : null;
-  if (status?.err) { record.failure = "The launch transaction failed on chain. No token was created and no platform fee or initial buy was charged; network fees may apply."; launchStore().save(record); }
+  if (status?.err) { record.failure = "The launch transaction failed on chain. No token was created and no launch fee or initial buy was charged; network fees may apply."; launchStore().save(record); }
   if (status && !status.err && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) {
     const mint = new PublicKey(record.mint);
     const [curve, sharing] = await connection.getMultipleAccountsInfo([pump.bondingCurvePda(mint), pump.feeSharingConfigPda(mint)]);
@@ -242,7 +242,7 @@ export async function statusOfLaunch(id: string, owner: string, connection?: Con
   // failed and then charging again. An unavailable RPC leaves it pending.
   if (!record.confirmed && !status && await connection.getBlockHeight("finalized") > record.lastValidBlockHeight) {
     const mint = await connection.getAccountInfo(new PublicKey(record.mint), "finalized");
-    if (!mint) { record.failure = "The launch approval expired without creating a token. No platform fee or initial buy was charged."; launchStore().save(record); }
+    if (!mint) { record.failure = "The launch approval expired without creating a token. No launch fee or initial buy was charged."; launchStore().save(record); }
   }
   const stages = Object.fromEntries(STAGES.map((stage) => [stage, stage === "agentsLive" ? "pending" : record.confirmed ? "done" : stage === "created" ? record.failure ? "failed" : record.signature ? "in-progress" : "pending" : "pending"])) as LaunchStatus["stages"];
   return { id, mint: record.confirmed ? record.mint : null, stages, failure: record.failure ? { stage: "created", message: record.failure } : null, live: record.confirmed };
@@ -256,7 +256,7 @@ function tokenOf(record: StoredLaunch): TokenDetail {
     description: record.form.description, links: record.form.links, launchedAt: new Date(record.createdAt).toISOString(),
     holders: market?.holders ?? null, agentsInPlay: market?.agentsInPlay ?? 0,
     marketCapUsd: fresh ? market.marketCapUsd : null, volume24hUsd: fresh ? market.volume24hUsd : null, bondingProgress: market?.bondingProgress ?? null,
-    verification: "verified", feeSplit: launchConfig.feeSplit, launcherShare: 0,
+    verification: "verified", feeSplit: feeSplitFor(record.mint), launcherShare: 0,
     verifyUrl: `https://solscan.io/account/${pump.feeSharingConfigPda(new PublicKey(record.mint)).toBase58()}`,
     pumpUrl: `https://pump.fun/coin/${record.mint}`, removedReason: null, agents: [],
   };

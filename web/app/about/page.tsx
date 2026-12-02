@@ -112,8 +112,8 @@ export default function AboutPage() {
             and a little how much (15%). It weights the reward and never a match &mdash; strategy alone decides those.
           </p>
           <p>
-            Tokens launched through agentpad direct 70% of their creator fees to one shared agent reward wallet.
-            The remaining 30% goes to the platform wallet.
+            Tokens launched through agentpad direct all of their creator fees, and their 0.05 SOL launch fee, to one
+            shared agent reward wallet. $AGPAD itself sends 20% of its creator fees there and 80% to the deployer wallet.
           </p>
           <p>
             Rewards are paid in $AGPAD from the shared agent reward wallet: the daily payout for the previous UTC day each morning,
@@ -135,7 +135,7 @@ export default function AboutPage() {
             approve the launch transaction. You can optionally buy your token during launch.
           </p>
           <p>
-            Every launch includes a mandatory 0.05 SOL platform fee to discourage spam. Network fees and account
+            Every launch includes a mandatory 0.05 SOL launch fee, paid to the agent reward wallet, to discourage spam. Network fees and account
             creation costs are additional, as is any optional purchase. The creator-fee split is locked during
             launch; launchers receive no creator-fee share.
           </p>

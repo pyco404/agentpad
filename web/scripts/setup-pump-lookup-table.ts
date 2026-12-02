@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { AddressLookupTableProgram, Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { pump } from "../lib/pump-sdk";
 import { launchInstructions, commonLookupAddresses } from "../lib/pump-transaction";
-import { LAUNCH_FEE_RECIPIENT } from "../lib/launchpad-fees";
+import { PLATFORM_WALLET } from "../lib/launchpad-fees";
 
 if (process.argv.includes("--help")) {
   console.log("Usage: npm run pump:setup -- [--keypair /path/to/platform.json --send]\nWithout --send, prints the lookup addresses without submitting transactions. Requires PUMP_RPC_URL (mainnet).");
@@ -12,7 +12,7 @@ const rpc = process.env.PUMP_RPC_URL;
 if (!rpc) throw new Error("Set PUMP_RPC_URL in web/.env.local.");
 const connection = new Connection(rpc, "confirmed");
 if (await connection.getGenesisHash() !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") throw new Error("The lookup table must be on mainnet.");
-const payer = new PublicKey(LAUNCH_FEE_RECIPIENT);
+const payer = new PublicKey(PLATFORM_WALLET);
 const mint = Keypair.generate().publicKey;
 const online = new pump.OnlinePumpSdk(connection);
 const [global, feeConfig] = await Promise.all([online.fetchGlobal(), online.fetchFeeConfig()]);

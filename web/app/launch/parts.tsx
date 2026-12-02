@@ -25,7 +25,7 @@ export function FeeSplitBar({ split, launcherShare }: { split: FeeSplit; launche
     { label: "Agent reward wallet", share: split.agents, tone: "bg-live", text: "text-live" },
     { label: "Platform", share: split.platform, tone: "bg-wood-light", text: "text-[#c9935a]" },
     ...(launcherShare > 0 ? [{ label: "Launcher", share: launcherShare, tone: "bg-accent", text: "text-accent" }] : []),
-  ];
+  ].filter((p) => p.share > 0);
   return (
     <div>
       <div

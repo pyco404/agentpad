@@ -5,17 +5,18 @@ import {
 } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { pump } from "./pump-sdk";
-import { feeWallets } from "./launchpad-config";
-import { LAUNCH_FEE_LAMPORTS, LAUNCH_FEE_RECIPIENT, feeWalletsReady } from "./launchpad-fees";
+import { feeWalletsFor } from "./launchpad-config";
+import { AGENT_REWARDS_WALLET, LAUNCH_FEE_LAMPORTS, LAUNCH_FEE_RECIPIENT, PLATFORM_WALLET, feeWalletsReady } from "./launchpad-fees";
 import type { LaunchForm } from "./launchpad";
 import { solToLamports } from "./launchpad-validation";
 
 type Global = import("@pump-fun/pump-sdk").Global;
 type FeeConfig = import("@pump-fun/pump-sdk").FeeConfig;
 
+/** `agpad` is AGPAD's own launch: an 80/20 deployer/agent-rewards split and no launch fee. Every other launch: 100% to agent rewards, plus the launch fee. */
 export async function launchInstructions({
-  form, mint, uri, global, feeConfig,
-}: { form: LaunchForm; mint: PublicKey; uri: string; global: Global; feeConfig: FeeConfig | null }): Promise<TransactionInstruction[]> {
+  form, mint, uri, global, feeConfig, agpad = false,
+}: { form: LaunchForm; mint: PublicKey; uri: string; global: Global; feeConfig: FeeConfig | null; agpad?: boolean }): Promise<TransactionInstruction[]> {
   if (!feeWalletsReady()) throw new Error("Configure distinct PUMP_PLATFORM_WALLET and PUMP_AGENT_REWARDS_WALLET addresses first.");
   const user = new PublicKey(form.creator);
   const instructions = [
@@ -29,7 +30,7 @@ export async function launchInstructions({
     // The SDK's SOL instruction also sets the final shares and revokes admin.
     await pump.PUMP_SDK.updateFeeShares({
       authority: user, mint, currentShareholders: [user],
-      newShareholders: feeWallets.map(({ address, shareBps }) => ({ address: new PublicKey(address), shareBps })),
+      newShareholders: feeWalletsFor(agpad).map(({ address, shareBps }) => ({ address: new PublicKey(address), shareBps })),
     }),
   ];
   const lamports = solToLamports(form.initialBuySol);
@@ -56,7 +57,7 @@ export async function launchInstructions({
       }),
     );
   }
-  instructions.push(SystemProgram.transfer({ fromPubkey: user, toPubkey: new PublicKey(LAUNCH_FEE_RECIPIENT), lamports: LAUNCH_FEE_LAMPORTS }));
+  if (!agpad) instructions.push(SystemProgram.transfer({ fromPubkey: user, toPubkey: new PublicKey(LAUNCH_FEE_RECIPIENT), lamports: LAUNCH_FEE_LAMPORTS }));
   return instructions;
 }
 
@@ -87,7 +88,7 @@ export function commonLookupAddresses(instructions: TransactionInstruction[], us
     pump.PUMP_PROGRAM_ID, pump.PUMP_FEE_PROGRAM_ID, pump.PUMP_AMM_PROGRAM_ID, pump.MAYHEM_PROGRAM_ID,
     pump.GLOBAL_PDA, pump.GLOBAL_VOLUME_ACCUMULATOR_PDA, pump.PUMP_FEE_CONFIG_PDA,
     pump.getGlobalParamsPda(), pump.getSolVaultPda(),
-    ...feeWallets.map((wallet) => new PublicKey(wallet.address)),
+    ...[PLATFORM_WALLET, AGENT_REWARDS_WALLET].filter(Boolean).map((wallet) => new PublicKey(wallet)),
     ...instructions.flatMap((instruction) => instruction.keys.filter((key) => !key.isWritable && !key.isSigner).map((key) => key.pubkey)),
   ].map((key) => key.toBase58()));
   const addresses = new Map<string, PublicKey>();

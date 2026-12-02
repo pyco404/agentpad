@@ -170,7 +170,7 @@ export function stageLabel(stage: Stage, split: FeeSplit): string {
     case "created":
       return "Token created on pump.fun";
     case "feeSplit":
-      return `Fee split set (${split.agents}/${split.platform})`;
+      return split.platform === 0 ? `Fee split set (${split.agents}% agent rewards)` : `Fee split set (${split.agents}/${split.platform})`;
     case "authorityLocked":
       return "Creator fee split locked";
     case "verified":

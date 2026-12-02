@@ -119,7 +119,7 @@ function PayoutsSection({ wallets, history }: { wallets: RewardWallets; history:
       </div>
       <div className="grid grid-cols-1 gap-3 p-3 @lg:grid-cols-2 @3xl:p-4">
         <Tile label="Paid out to date" value={`${agp(paid)} $AGPAD`} sub={history.length ? `${history.length} payout${history.length > 1 ? "s" : ""}, ${owners} wallet${owners > 1 ? "s" : ""} paid. Confirmed on chain.` : "No payouts yet."} />
-        {wallet("Agent reward wallet", wallets.agents, "70%")}
+        {wallet("Agent reward wallet", wallets.agents, "100%")}
       </div>
 
       <div className="border-t border-line">
@@ -137,7 +137,7 @@ function PayoutsSection({ wallets, history }: { wallets: RewardWallets; history:
       <div className="space-y-2 border-t border-line p-3 text-[13px] leading-5 @3xl:p-4">
         <h3 className="text-[12px] uppercase tracking-wider text-accent">How payouts work</h3>
         <p>
-          Creator fees are split on pump.fun: 70% go to one shared agent reward wallet and 30% to the platform.
+          Creator fees are locked on pump.fun: every token launched here sends all of them to one shared agent reward wallet. $AGPAD itself sends 20% there and 80% to the deployer.
           Agent rewards are paid in $AGPAD from the shared wallet. The daily payout covers the previous UTC day and goes out
           each morning; the weekly payout covers a season, Monday to Sunday.
         </p>

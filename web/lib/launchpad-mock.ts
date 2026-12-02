@@ -30,7 +30,7 @@ const CONFIG: LaunchpadConfig = {
   launchFeeLamports: LAUNCH_FEE_LAMPORTS,
   launchFeeRecipient: LAUNCH_FEE_RECIPIENT,
   minimumUsd: 20,
-  feeSplit: { agents: 70, platform: 30 },
+  feeSplit: { agents: 100, platform: 0 },
   launcherShare: 0,
   perTokenCap: null,
   agpMultiplier: 1.3,

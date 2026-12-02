@@ -98,7 +98,7 @@ export function LaunchFlow() {
             ? "All of the token's creator fees go to agentpad's wallets. The launcher keeps none."
             : `${100 - config.launcherShare}% of the token's creator fees go to agentpad's wallets; the launcher keeps ${config.launcherShare}%.`}
         </span>{" "}
-        {config.feeSplit.agents}% agent rewards, {config.feeSplit.platform}% platform, locked at launch.
+        {config.feeSplit.platform === 0 ? `${config.feeSplit.agents}% to the agent reward wallet` : `${config.feeSplit.agents}% agent rewards, ${config.feeSplit.platform}% platform`}, locked at launch.
       </p>
       <Stepper current={step} />
       {step === "connect" ? <ConnectStep /> : null}
@@ -300,7 +300,7 @@ function DetailsStep({
           <Field label="Initial token purchase (SOL)" hint="Optional · 0 to skip" error={shown("initialBuySol")}>
             <input className={`${input} font-mono`} inputMode="decimal" value={draft.initialBuySol} onChange={(e) => set({ initialBuySol: e.target.value })} placeholder="0" />
           </Field>
-          <p className="text-[12px] text-muted">Purchased tokens go to your wallet. This amount is additional to the mandatory {config.launchFeeLamports / 1_000_000_000} SOL platform fee and network costs.</p>
+          <p className="text-[12px] text-muted">Purchased tokens go to your wallet. This amount is additional to the mandatory {config.launchFeeLamports / 1_000_000_000} SOL launch fee and network costs.</p>
           <button type="submit" className="rounded-panel w-full bg-accent px-4 py-2.5 text-[14px] font-semibold text-ink hover:bg-accent/90">
             Review the launch
           </button>
@@ -341,12 +341,12 @@ function ReviewStep({
       <TokenCard name={draft.name.trim()} ticker={draft.ticker} image={draft.image} description={draft.description.trim()} />
 
       <Board sign="Launch costs">
-        <p><span className="text-accent">Platform launch fee: {config.launchFeeLamports / 1_000_000_000} SOL.</span> Required for every token launched here to help deter spam.</p>
+        <p><span className="text-accent">Launch fee: {config.launchFeeLamports / 1_000_000_000} SOL.</span> Required for every token launched here to help deter spam.</p>
         <p className="mt-2">Network costs and any optional initial token purchase are additional. The launch fee does not buy tokens.</p>
-        <p className="mt-2">Initial buy: {solToLamports(draft.initialBuySol) / 1_000_000_000} SOL. Platform fee + initial buy: {(config.launchFeeLamports + solToLamports(draft.initialBuySol)) / 1_000_000_000} SOL, plus account rent and network fees.</p>
-        {!launchpad.mock ? <p className="mt-2 text-[12px] text-muted">Creation, the locked fee split, your optional buy and the platform fee share one transaction. If the transaction fails, the platform fee and purchase are not charged; network fees may still apply.</p> : null}
+        <p className="mt-2">Initial buy: {solToLamports(draft.initialBuySol) / 1_000_000_000} SOL. Launch fee + initial buy: {(config.launchFeeLamports + solToLamports(draft.initialBuySol)) / 1_000_000_000} SOL, plus account rent and network fees.</p>
+        {!launchpad.mock ? <p className="mt-2 text-[12px] text-muted">Creation, the locked fee split, your optional buy and the launch fee share one transaction. If the transaction fails, the launch fee and purchase are not charged; network fees may still apply.</p> : null}
         <p className="mt-2 text-[12px] text-muted">
-          Paid to agentpad&apos;s platform wallet:{" "}
+          Paid to agentpad&apos;s agent reward wallet:{" "}
           <a href={`https://solscan.io/account/${config.launchFeeRecipient}`} target="_blank" rel="noreferrer" className="text-accent underline" title={config.launchFeeRecipient}>
             {shortKey(config.launchFeeRecipient)}
           </a>
