@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Keypair, PublicKey, SystemInstruction, SystemProgram, VersionedTransaction } from "@solana/web3.js";
+import { ComputeBudgetInstruction, Keypair, PublicKey, SystemInstruction, SystemProgram, VersionedTransaction } from "@solana/web3.js";
 import { solToLamports } from "../lib/launchpad-validation";
 import { compileLaunch, launchInstructions } from "../lib/pump-transaction";
 import { verifyFeeSharing, verifySignedLaunch } from "../lib/pump-verification";
@@ -34,7 +34,7 @@ describe("Pump launch transaction", () => {
     expect(LAUNCH_FEE_RECIPIENT).toBe(AGENT_REWARDS_WALLET);
     expect(transfer.lamports).toBe(50_000_000n);
     expect(transfer.lamports).toBe(BigInt(LAUNCH_FEE_LAMPORTS));
-    expect(instructions[3]!.programId.equals(pump.PUMP_FEE_PROGRAM_ID)).toBe(true);
+    expect(instructions[4]!.programId.equals(pump.PUMP_FEE_PROGRAM_ID)).toBe(true);
     if (amount !== "0") {
       const buy = instructions.at(-2)!;
       expect(buy.programId.equals(pump.PUMP_PROGRAM_ID)).toBe(true);
@@ -48,6 +48,12 @@ describe("Pump launch transaction", () => {
     expect(instructions.some((i) => i.programId.equals(SystemProgram.programId))).toBe(false);
     expect(feeWalletsFor(true)).toEqual([{ address: PLATFORM_WALLET, shareBps: 8000 }, { address: AGENT_REWARDS_WALLET, shareBps: 2000 }]);
     expect(feeWalletsFor(false)).toEqual([{ address: AGENT_REWARDS_WALLET, shareBps: 10_000 }]);
+  });
+  it("pays a 0.0003 SOL priority fee, so a busy network does not drop the launch", async () => {
+    const { instructions } = await fixture();
+    const { units } = ComputeBudgetInstruction.decodeSetComputeUnitLimit(instructions[0]!);
+    const { microLamports } = ComputeBudgetInstruction.decodeSetComputeUnitPrice(instructions[1]!);
+    expect(units * Number(microLamports) / 1e6).toBe(300_000);
   });
   it("requires wallet and mint signatures and rejects changed instructions", async () => {
     const { transaction, user } = await fixture();

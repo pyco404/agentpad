@@ -32,7 +32,7 @@ describe("Configured launch receiving wallets", () => {
     expect(feeWallets).toEqual([{ address: agents, shareBps: 10_000 }]);
     expect(feeWalletsFor(true)).toEqual([{ address: platform, shareBps: 8000 }, { address: agents, shareBps: 2000 }]);
     const coder = pump.getPumpFeeProgram(new Connection("https://rpc.example.invalid")).coder.instruction as BorshInstructionCoder;
-    const decoded = coder.decode(instructions[3]!.data)!;
+    const decoded = coder.decode(instructions[4]!.data)!;
     const data = decoded.data as { shareholders: { address: PublicKey; shareBps: number }[] };
     expect(data.shareholders.map(({ address, shareBps }) => ({ address: address.toBase58(), shareBps }))).toEqual(feeWallets);
     expect(pumpConfig()).toMatchObject({ ready: true, launchFeeLamports: 50_000_000, launchFeeRecipient: agents, feeSplit: { agents: 100, platform: 0 } });

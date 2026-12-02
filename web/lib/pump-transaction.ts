@@ -13,6 +13,10 @@ import { solToLamports } from "./launchpad-validation";
 type Global = import("@pump-fun/pump-sdk").Global;
 type FeeConfig = import("@pump-fun/pump-sdk").FeeConfig;
 
+const COMPUTE_UNITS = 600_000;
+/** A launch that pays no priority fee is dropped when the network is busy. 500,000 micro-lamports x 600,000 units = 0.0003 SOL. */
+const PRIORITY_MICRO_LAMPORTS = 500_000;
+
 /** `agpad` is AGPAD's own launch: an 80/20 deployer/agent-rewards split and no launch fee. Every other launch: 100% to agent rewards, plus the launch fee. */
 export async function launchInstructions({
   form, mint, uri, global, feeConfig, agpad = false,
@@ -20,7 +24,8 @@ export async function launchInstructions({
   if (!feeWalletsReady()) throw new Error("Configure distinct PUMP_PLATFORM_WALLET and PUMP_AGENT_REWARDS_WALLET addresses first.");
   const user = new PublicKey(form.creator);
   const instructions = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 600_000 }),
+    ComputeBudgetProgram.setComputeUnitLimit({ units: COMPUTE_UNITS }),
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS }),
     await pump.PUMP_SDK.createV2Instruction({
       mint, user, creator: user, name: form.name.trim(), symbol: form.ticker, uri,
       mayhemMode: false, holderReward: false,
