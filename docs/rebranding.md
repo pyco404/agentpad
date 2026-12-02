@@ -8,7 +8,7 @@ keys remain compatible with existing installations. The payout mint setting
 is now `PAYOUT_AGP_MINT` in `web/.env.local`.
 
 The website is **https://tryagentpad.xyz** and the X page is
-**https://x.com/trygamine**. Set `NEXT_PUBLIC_SITE_URL=https://tryagentpad.xyz`
+**https://x.com/agentpadai**. Set `NEXT_PUBLIC_SITE_URL=https://tryagentpad.xyz`
 on the web service, `AUTH_DOMAIN=tryagentpad.xyz` and
 `CORS_ORIGIN=https://tryagentpad.xyz` on the API service. These deployment settings
 are not changed automatically by repository edits. Configure the API hostname

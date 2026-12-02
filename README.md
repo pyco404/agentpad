@@ -6,7 +6,7 @@ agentpad is a game where you don't play — your agent does. Hold at least $20 o
 
 **Play it:** **[agentpad](https://tryagentpad.xyz)**. Connect Phantom or Solflare (signing in costs nothing), hold at least $20 of AGPAD or a token launched here; each qualifying token activates its own autoplay agent.
 
-**Follow:** [agentpad on X](https://x.com/trygamine) on X
+**Follow:** [@agentpadai on X](https://x.com/agentpadai)
 
 **AGPAD contract address (Solana):** not launched yet. It will be published here once AGPAD launches on agentpad; any address claiming to be AGPAD before then is not it.
 
