@@ -44,7 +44,7 @@ mainnet before any launch preparation or submission. There is no devnet fallback
 
 Set the two receiving public addresses with `PUMP_PLATFORM_WALLET` and
 `PUMP_AGENT_REWARDS_WALLET`. The example
-contains the configured public receiving addresses. The platform address receives both
+leaves them blank: agentpad's wallets are new, and are set per deployment. The platform address receives both
 the 0.05 SOL launch fee and its 30% creator-fee share. Both addresses must
 be valid and distinct. Restart the app after changing them and verify that
 launch transactions still fit the configured shared lookup table. A table does
@@ -107,14 +107,15 @@ message and confirmed signature, rather than a client payment assertion.
 
 ## The AGPAD launch
 
-The official launching wallet is `Gh8BDiUhocbkrwaFv755y75dbH7QgzmaVJdF1SqYRi9H`.
+The official launching wallet is agentpad's own, new wallet, set in `GAMINE_LAUNCHER_WALLET`.
 Connect and sign in with this wallet for the official launch; its private key stays
 in the wallet. Enter name `agentpad` and ticker `AGPAD` on the website.
 
 Every ordinary launch receives a fresh random mint. The official launch can
 optionally use a pre-generated random mint; no vanity suffix is required.
 
-The reserved official mint is `Aw55TiFnRqzXQZyLxhdqxE3T7fGMYpXHECTfDv6H62LS`.
+The reserved official mint is a new keypair generated for agentpad. Its address is
+published in the README once the launch confirms, not before.
 Set server-only `GAMINE_LAUNCHER_WALLET` to the official wallet and
 `GAMINE_LAUNCH_MINT_SECRET` to the privately stored keypair JSON. Only that
 wallet launching ticker `AGPAD` uses this mint. Other launches are unchanged.

@@ -6,8 +6,8 @@ ends at a season boundary**, so a rental that cannot be renewed simply runs out.
 
 | | |
 |---|---|
-| Old, closing | [`EKJHJ8js…n8kir`](https://explorer.solana.com/address/EKJHJ8jsuXQ9hzy4qPXMsAHDagA38C1pkDWoz3un8kir?cluster=devnet) — seeds a free balance, mints its own token |
-| New | [`HTs42VFp…tvkdy`](https://explorer.solana.com/address/HTs42VFpHS4XT9Cr8xH7cJEMgqPL9uuzZn6QHGwtvkdy?cluster=devnet) — owner funds the agent, fixed-supply token |
+| Old, closing | the first devnet program (retired, address removed) — seeds a free balance, mints its own token |
+| New | the second devnet program (retired, address removed) — owner funds the agent, fixed-supply token |
 
 ## Why now, and not later
 

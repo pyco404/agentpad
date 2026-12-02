@@ -14,17 +14,17 @@ Generated 2026-09-28 into `.keys/rehearsal/` (gitignored), one per mainnet role:
 
 | Role | Address | On mainnet | Here |
 |---|---|---|---|
-| Program keypair | `9m4i1EM9DkfP4XW7xS5j5pVMjQuW9339uNKmmXSLnatB` | clean machine, private until the deploy | a file |
-| Deploy key | `k9FLvGS1YvSGTkBtMh8B8Lap9zf6wHh9jjZURDp71Tk` | throwaway, emptied after | a file |
-| Upgrade authority | `BBKXxPKii9kWRPwr9zgJ6hhSyi3S99tRDWDC8LRvhqdP` | hardware wallet | a file standing in |
-| Config admin | `9mLJciw8ESHAjCiDzMvMf3X3VU42GXe14KyaGZvixubv` | second hardware wallet | a file standing in |
-| Ops wallet | `DPFA8BMcFP6ugf89xpSQEv8epLzXJGz833cxKrYkfkbZ` | hardware wallet | a file standing in |
-| Stake mint | `HeGTBcvW5u15nxu5qTJSb9oYBUQDyQWocH4R3mg9vka7` | made by pump.fun | made here, Token-2022 |
+| Program keypair | *(old program, removed)* | clean machine, private until the deploy | a file |
+| Deploy key | *(old deploy key, removed)* | throwaway, emptied after | a file |
+| Upgrade authority | *(old upgrade authority, removed)* | hardware wallet | a file standing in |
+| Config admin | *(old config admin, removed)* | second hardware wallet | a file standing in |
+| Ops wallet | *(old ops wallet, removed)* | hardware wallet | a file standing in |
+| Stake mint | *(old stake mint, removed)* | made by pump.fun | made here, Token-2022 |
 | Settler | not yet | a secret on the api service, never on a laptop | generated when its environment exists |
 
 ## The build (step 2, not yet verifiable)
 
-`declare_id!` and `Anchor.toml` changed to `9m4i1EM9…` in a separate worktree,
+`declare_id!` and `Anchor.toml` changed to the rehearsal program's ID in a separate worktree,
 then an ordinary `anchor build`: 2 min 49 s from cold, **709,632 bytes**, the
 same length as the devnet build (the ID changes the bytes, not the size). The
 IDL comes out with the new address.
@@ -61,7 +61,7 @@ makes the mainnet one), paid by the ops wallet (0.006 SOL):
 
 | | |
 |---|---|
-| Mint | `HeGTBcvW5u15nxu5qTJSb9oYBUQDyQWocH4R3mg9vka7` |
+| Mint | *(old stake mint, removed)* |
 | Token program | Token-2022 (`TokenzQd…`) |
 | Extensions | MetadataPointer, TokenMetadata, as pump.fun's have |
 | Decimals | 6 |

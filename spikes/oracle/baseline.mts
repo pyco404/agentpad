@@ -2,7 +2,9 @@
 // deposit program's recent transactions.
 import { Connection, PublicKey } from "@solana/web3.js";
 const connection = new Connection(process.env["RPC"] ?? "https://api.devnet.solana.com", "confirmed");
-const program = new PublicKey("HTs42VFpHS4XT9Cr8xH7cJEMgqPL9uuzZn6QHGwtvkdy");
+// The deposit program this measured has been retired; pass a program ID to rerun it.
+if (!process.env["PROGRAM"]) throw new Error("Set PROGRAM to the program ID to measure.");
+const program = new PublicKey(process.env["PROGRAM"]);
 const sigs = await connection.getSignaturesForAddress(program, { limit: 200 });
 const settles: { cu: number; fee: number; slot: number }[] = [];
 for (const s of sigs) {
